@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Levantamento de Colaboradores - Emergência</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #e9f0f7;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 35px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 60, 130, 0.15);
+            border: 1px solid #d6e4f0;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 4px solid #007bff;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .header-left, .header-right { display: flex; align-items: center; }
+        .header-center { flex: 1; text-align: center; min-width: 200px; }
+        .header img { height: 70px; width: auto; display: block; }
+        .header h1 { color: #003366; margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; }
+        .header .sub { color: #1a4972; font-size: 15px; font-weight: 600; margin: 5px 0 0 0; }
+        @media (max-width: 700px) {
+            .header { flex-direction: column; text-align: center; }
+            .header-center { order: 2; }
+            .header-left { order: 1; }
+            .header-right { order: 3; }
+            .header h1 { font-size: 18px; }
+        }
+
+        .section {
+            background: #f2f8ff;
+            padding: 20px 22px;
+            margin: 22px 0;
+            border-radius: 8px;
+            border-left: 6px solid #007bff;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .section h3 { margin-top: 0; color: #003366; font-size: 18px; border-bottom: 2px solid #b3d4f0; padding-bottom: 8px; }
+
+        label { font-weight: 600; display: block; margin: 14px 0 5px; color: #003366; }
+        label .obrigatorio { color: #cc0000; font-weight: bold; }
+        input[type="text"], input[type="tel"], input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #c5d8e8;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: #ffffff;
+            transition: 0.2s;
+        }
+        input[type="text"]:focus, input[type="tel"]:focus, input[type="number"]:focus {
+            border-color: #007bff;
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+        .radio-group, .checkbox-group {
+            margin: 6px 0 10px 0;
+            background: #ffffff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid #dee9f2;
+        }
+        .radio-group label, .checkbox-group label {
+            display: inline-block;
+            font-weight: 400;
+            margin: 0 18px 5px 0;
+            color: #1e3a5f;
+        }
+        .checkbox-group label { margin-right: 20px; }
+        .radio-group input, .checkbox-group input { margin-right: 5px; accent-color: #007bff; }
+        .radio-group input[type="text"], .checkbox-group input[type="text"] {
+            width: auto;
+            padding: 5px 8px;
+            display: inline-block;
+            border: 1px solid #c5d8e8;
+            border-radius: 4px;
+        }
+
+        .campo-invalido {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.25) !important;
+        }
+        .erro-msg {
+            color: #dc3545;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 4px;
+            display: block;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            padding: 14px 35px;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+        }
+        button:hover { background: #0056b3; box-shadow: 0 4px 12px rgba(0, 91, 187, 0.4); transform: translateY(-1px); }
+        button:active { transform: translateY(1px); box-shadow: none; }
+
+        #status {
+            margin: 18px 0 0 0;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+        #status.visible { display: block; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .loading { background: #cce5ff; color: #004085; border: 1px solid #b8daff; }
+
+        hr { border: 0; border-top: 2px dashed #b3d4f0; margin: 15px 0; }
+
+        .grupo-erro { border-left: 4px solid #dc3545; background: #fff5f5; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- CABEÇALHO -->
+    <div class="header">
+        <div class="header-left">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Brasao_Camboriu_SantaCatarina_Brasil.svg/330px-Brasao_Camboriu_SantaCatarina_Brasil.svg.png" alt="Brasão de Camboriú">
+        </div>
+        <div class="header-center">
+            <h1>LEVANTAMENTO DE COLABORADORES</h1>
+            <p class="sub">Secretaria Municipal de Saúde de Camboriú</p>
+        </div>
+        <div class="header-right">
+            <img src="https://images.seeklogo.com/logo-png/17/1/sus-sistema-unico-de-saude-logo-png_seeklogo-173547.png" alt="Logo do SUS">
+        </div>
+    </div>
+
+    <!-- FORMULÁRIO -->
+    <div class="section">
+        <h3>📋 Cadastro do Colaborador</h3>
+        <form id="formEmergencia" novalidate>
+
+            <!-- Dados Pessoais -->
+            <label>Nome <span class="obrigatorio">*</span></label>
+            <input type="text" id="nome" required>
+            <span class="erro-msg" id="erro-nome"></span>
+
+            <label>Cargo/Função <span class="obrigatorio">*</span></label>
+            <input type="text" id="cargo" required>
+            <span class="erro-msg" id="erro-cargo"></span>
+
+            <label>Unidade/Setor <span class="obrigatorio">*</span></label>
+            <input type="text" id="unidade" required>
+            <span class="erro-msg" id="erro-unidade"></span>
+
+            <label>Telefone (apenas números, 11 dígitos) <span class="obrigatorio">*</span></label>
+            <input type="text" id="telefone" required maxlength="11" placeholder="Ex: 47991391814"
+                   oninput="this.value = this.value.replace(/\D/g, '')"
+                   onkeypress="return (event.charCode >= 48 && event.charCode <= 57)">
+            <span class="erro-msg" id="erro-telefone"></span>
+
+            <hr>
+
+            <!-- 1. Disponibilidade -->
+            <label>1. Disponibilidade <span class="obrigatorio">*</span></label>
+            <label>Em caso de emergência, possui disponibilidade para atuar?</label>
+            <div class="radio-group" id="grupo-disponibilidade">
+                <label><input type="radio" name="disponibilidade" value="Sim"> Sim</label>
+                <label><input type="radio" name="disponibilidade" value="Não"> Não</label>
+            </div>
+            <span class="erro-msg" id="erro-disponibilidade"></span>
+
+            <label>Em quanto tempo consegue se apresentar após ser acionado? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-tempo">
+                <label><input type="radio" name="tempo" value="Até 30 minutos"> Até 30 min</label>
+                <label><input type="radio" name="tempo" value="Até 1 hora"> Até 1h</label>
+                <label><input type="radio" name="tempo" value="Até 2 horas"> Até 2h</label>
+                <label><input type="radio" name="tempo" value="Acima de 2 horas"> Acima 2h</label>
+            </div>
+            <span class="erro-msg" id="erro-tempo"></span>
+
+            <hr>
+
+            <!-- 2. Experiência e Capacitação -->
+            <label>2. Experiência e Capacitação</label>
+            <label>Já atuou em situações de emergência ou desastre? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-experiencia">
+                <label><input type="radio" name="experiencia" value="Sim"> Sim</label>
+                <label><input type="radio" name="experiencia" value="Não"> Não</label>
+            </div>
+            <span class="erro-msg" id="erro-experiencia"></span>
+
+            <label>Possui alguma capacitação relacionada? (Marque pelo menos uma) <span class="obrigatorio">*</span></label>
+            <div class="checkbox-group" id="grupo-capacitacao">
+                <label><input type="checkbox" name="capacitacao" value="Primeiros Socorros"> Primeiros Socorros</label>
+                <label><input type="checkbox" name="capacitacao" value="APH"> APH</label>
+                <label><input type="checkbox" name="capacitacao" value="Defesa Civil"> Defesa Civil</label>
+                <label><input type="checkbox" name="capacitacao" value="Sistema de Comando de Incidentes (SCI)"> SCI</label>
+                <label><input type="checkbox" name="capacitacao" value="Brigada de Incêndio"> Brigada de Incêndio</label>
+                <label><input type="checkbox" name="capacitacao" value="Outra"> Outra: <input type="text" id="outra_cap" style="width:140px;"></label>
+                <label><input type="checkbox" name="capacitacao" value="Nenhuma"> Nenhuma</label>
+            </div>
+            <span class="erro-msg" id="erro-capacitacao"></span>
+
+            <hr>
+
+            <!-- 3. Mobilidade -->
+            <label>3. Mobilidade</label>
+            <label>Possui CNH? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-cnh">
+                <label><input type="radio" name="cnh" value="Não"> Não</label>
+                <label><input type="radio" name="cnh" value="Sim"> Sim – Categoria: <input type="text" id="categoria_cnh" style="width:70px;"></label>
+            </div>
+            <span class="erro-msg" id="erro-cnh"></span>
+
+            <label>Possui veículo próprio disponível para deslocamento em caso de emergência? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-veiculo">
+                <label><input type="radio" name="veiculo" value="Sim"> Sim</label>
+                <label><input type="radio" name="veiculo" value="Não"> Não</label>
+            </div>
+            <span class="erro-msg" id="erro-veiculo"></span>
+
+            <hr>
+
+            <!-- 4. Situação Familiar -->
+            <label>4. Situação Familiar</label>
+            <label>Possui filhos? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-filhos">
+                <label><input type="radio" name="filhos" value="Não"> Não</label>
+                <label><input type="radio" name="filhos" value="Sim"> Sim</label>
+            </div>
+            <span class="erro-msg" id="erro-filhos"></span>
+
+            <label>Quantidade: <input type="number" id="qtd_filhos" style="width:80px;"></label>
+            <label>Idade(s): <input type="text" id="idade_filhos" placeholder="Ex: 3, 7" style="width:200px;"></label>
+
+            <label>É responsável pelo cuidado de crianças, idosos, pessoas com deficiência ou outro dependente? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-dependente">
+                <label><input type="radio" name="dependente" value="Sim"> Sim</label>
+                <label><input type="radio" name="dependente" value="Não"> Não</label>
+            </div>
+            <span class="erro-msg" id="erro-dependente"></span>
+
+            <hr>
+
+            <!-- 5. Vulnerabilidade -->
+            <label>5. Vulnerabilidade</label>
+            <label>Sua residência está localizada em área com risco de alagamento, inundação, enxurrada ou deslizamento? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-risco">
+                <label><input type="radio" name="risco" value="Sim"> Sim</label>
+                <label><input type="radio" name="risco" value="Não"> Não</label>
+                <label><input type="radio" name="risco" value="Não sei informar"> Não sei</label>
+            </div>
+            <span class="erro-msg" id="erro-risco"></span>
+
+            <label>Em caso de enchente ou outro desastre, você ou sua família podem ser diretamente afetados, dificultando sua disponibilidade para o trabalho? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-familia_afetada">
+                <label><input type="radio" name="familia_afetada" value="Sim"> Sim</label>
+                <label><input type="radio" name="familia_afetada" value="Não"> Não</label>
+            </div>
+            <span class="erro-msg" id="erro-familia_afetada"></span>
+
+            <hr>
+
+            <!-- 6. Condições para Atuação -->
+            <label>6. Condições para Atuação</label>
+            <label>Possui alguma restrição física ou condição que limite sua atuação em campo? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-restricao">
+                <label><input type="radio" name="restricao" value="Não"> Não</label>
+                <label><input type="radio" name="restricao" value="Sim"> Sim. Qual? <input type="text" id="restricao_desc" style="width:250px;"></label>
+            </div>
+            <span class="erro-msg" id="erro-restricao"></span>
+
+            <hr>
+
+            <!-- 7. Interesse -->
+            <label>7. Interesse</label>
+            <label>Tem interesse em integrar a equipe de resposta da Secretaria Municipal de Saúde? <span class="obrigatorio">*</span></label>
+            <div class="radio-group" id="grupo-interesse">
+                <label><input type="radio" name="interesse" value="Sim"> Sim</label>
+                <label><input type="radio" name="interesse" value="Não"> Não</label>
+            </div>
+            <span class="erro-msg" id="erro-interesse"></span>
+
+            <button type="submit">Enviar Cadastro</button>
+            <div id="status"></div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz8UzueiBSHCvPX49GXGFHN04zrPK1aL9iCtVowDSIbs3IWw8MFdQOvYkXljY15srWbOw/exec';
+
+    // Limpa mensagens de erro anteriores
+    function limparErros() {
+        document.querySelectorAll('.erro-msg').forEach(el => el.textContent = '');
+        document.querySelectorAll('.campo-invalido').forEach(el => el.classList.remove('campo-invalido'));
+        document.querySelectorAll('.grupo-erro').forEach(el => el.classList.remove('grupo-erro'));
+    }
+
+    // Marca um grupo como erro
+    function marcarErro(grupoId, msg) {
+        const grupo = document.getElementById(grupoId);
+        if (grupo) grupo.classList.add('grupo-erro');
+        const erroSpan = document.getElementById('erro-' + grupoId.replace('grupo-', ''));
+        if (erroSpan) erroSpan.textContent = msg;
+    }
+
+    // Validação principal
+    function validarFormulario() {
+        limparErros();
+        let valido = true;
+
+        // --- Campos de texto ---
+        const nome = document.getElementById('nome');
+        if (!nome.value.trim()) {
+            document.getElementById('erro-nome').textContent = '⚠️ O nome é obrigatório.';
+            nome.classList.add('campo-invalido');
+            valido = false;
+        }
+
+        const cargo = document.getElementById('cargo');
+        if (!cargo.value.trim()) {
+            document.getElementById('erro-cargo').textContent = '⚠️ O cargo/função é obrigatório.';
+            cargo.classList.add('campo-invalido');
+            valido = false;
+        }
+
+        const unidade = document.getElementById('unidade');
+        if (!unidade.value.trim()) {
+            document.getElementById('erro-unidade').textContent = '⚠️ A unidade/setor é obrigatória.';
+            unidade.classList.add('campo-invalido');
+            valido = false;
+        }
+
+        // --- Validação do telefone: exatamente 11 números ---
+        const telefone = document.getElementById('telefone');
+        const telValue = telefone.value.replace(/\D/g, '');
+        if (telValue.length !== 11) {
+            document.getElementById('erro-telefone').textContent = '⚠️ Telefone deve ter exatamente 11 números (ex: 47991391814).';
+            telefone.classList.add('campo-invalido');
+            valido = false;
+        } else {
+            telefone.value = telValue; // mantém apenas números
+        }
+
+        // --- Radio groups (todos obrigatórios) ---
+        const radios = [
+            { name: 'disponibilidade', grupo: 'grupo-disponibilidade', erro: 'erro-disponibilidade', label: 'Disponibilidade para atuar' },
+            { name: 'tempo', grupo: 'grupo-tempo', erro: 'erro-tempo', label: 'Tempo para se apresentar' },
+            { name: 'experiencia', grupo: 'grupo-experiencia', erro: 'erro-experiencia', label: 'Experiência em emergências' },
+            { name: 'cnh', grupo: 'grupo-cnh', erro: 'erro-cnh', label: 'CNH' },
+            { name: 'veiculo', grupo: 'grupo-veiculo', erro: 'erro-veiculo', label: 'Veículo próprio' },
+            { name: 'filhos', grupo: 'grupo-filhos', erro: 'erro-filhos', label: 'Possui filhos' },
+            { name: 'dependente', grupo: 'grupo-dependente', erro: 'erro-dependente', label: 'Responsável por dependentes' },
+            { name: 'risco', grupo: 'grupo-risco', erro: 'erro-risco', label: 'Residência em área de risco' },
+            { name: 'familia_afetada', grupo: 'grupo-familia_afetada', erro: 'erro-familia_afetada', label: 'Família afetada dificulta disponibilidade' },
+            { name: 'restricao', grupo: 'grupo-restricao', erro: 'erro-restricao', label: 'Restrição física' },
+            { name: 'interesse', grupo: 'grupo-interesse', erro: 'erro-interesse', label: 'Interesse em integrar equipe' }
+        ];
+
+        radios.forEach(item => {
+            const selecionado = document.querySelector(`input[name="${item.name}"]:checked`);
+            if (!selecionado) {
+                document.getElementById(item.erro).textContent = `⚠️ Selecione uma opção para "${item.label}".`;
+                document.getElementById(item.grupo).classList.add('grupo-erro');
+                valido = false;
+            }
+        });
+
+        // --- Validação condicional: categoria CNH (se "Sim") ---
+        const cnhRadio = document.querySelector('input[name="cnh"]:checked');
+        if (cnhRadio && cnhRadio.value === 'Sim') {
+            const cat = document.getElementById('categoria_cnh').value.trim();
+            if (!cat) {
+                document.getElementById('erro-cnh').textContent = '⚠️ Informe a categoria da CNH.';
+                document.getElementById('grupo-cnh').classList.add('grupo-erro');
+                document.getElementById('categoria_cnh').classList.add('campo-invalido');
+                valido = false;
+            }
+        }
+
+        // --- Validação condicional: restrição (se "Sim") ---
+        const restRadio = document.querySelector('input[name="restricao"]:checked');
+        if (restRadio && restRadio.value === 'Sim') {
+            const desc = document.getElementById('restricao_desc').value.trim();
+            if (!desc) {
+                document.getElementById('erro-restricao').textContent = '⚠️ Descreva a restrição.';
+                document.getElementById('grupo-restricao').classList.add('grupo-erro');
+                document.getElementById('restricao_desc').classList.add('campo-invalido');
+                valido = false;
+            }
+        }
+
+        // --- Checkboxes de capacitação (pelo menos uma) ---
+        const capsMarcados = document.querySelectorAll('input[name="capacitacao"]:checked');
+        if (capsMarcados.length === 0) {
+            document.getElementById('erro-capacitacao').textContent = '⚠️ Marque pelo menos uma capacitação (ou "Nenhuma").';
+            document.getElementById('grupo-capacitacao').classList.add('grupo-erro');
+            valido = false;
+        } else {
+            // Validação condicional: se "Outra" foi marcado, o campo deve estar preenchido
+            const outraCheck = document.querySelector('input[name="capacitacao"][value="Outra"]');
+            if (outraCheck && outraCheck.checked) {
+                const outraTexto = document.getElementById('outra_cap').value.trim();
+                if (!outraTexto) {
+                    document.getElementById('erro-capacitacao').textContent = '⚠️ Especifique a "Outra" capacitação.';
+                    document.getElementById('grupo-capacitacao').classList.add('grupo-erro');
+                    document.getElementById('outra_cap').classList.add('campo-invalido');
+                    valido = false;
+                }
+            }
+        }
+
+        // --- Campos condicionais extras: se "Sim" em filhos, validar quantidade e idade ---
+        const filhosRadio = document.querySelector('input[name="filhos"]:checked');
+        if (filhosRadio && filhosRadio.value === 'Sim') {
+            const qtd = document.getElementById('qtd_filhos').value.trim();
+            const idade = document.getElementById('idade_filhos').value.trim();
+            if (!qtd) {
+                document.getElementById('erro-filhos').textContent = '⚠️ Informe a quantidade de filhos.';
+                document.getElementById('grupo-filhos').classList.add('grupo-erro');
+                document.getElementById('qtd_filhos').classList.add('campo-invalido');
+                valido = false;
+            }
+            if (!idade) {
+                if (!document.getElementById('erro-filhos').textContent) {
+                    document.getElementById('erro-filhos').textContent = '⚠️ Informe a(s) idade(s) dos filhos.';
+                    document.getElementById('grupo-filhos').classList.add('grupo-erro');
+                }
+                document.getElementById('idade_filhos').classList.add('campo-invalido');
+                valido = false;
+            }
+        }
+
+        return valido;
+    }
+
+    // ---- EVENTO DE ENVIO ----
+    document.getElementById('formEmergencia').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const statusDiv = document.getElementById('status');
+        statusDiv.className = 'visible loading';
+        statusDiv.textContent = '⏳ Validando e enviando...';
+
+        if (!validarFormulario()) {
+            statusDiv.className = 'visible error';
+            statusDiv.textContent = '❌ Existem campos pendentes. Preencha todas as informações obrigatórias (marcadas com *).';
+            // Rola para o primeiro erro
+            const primeiroErro = document.querySelector('.campo-invalido, .grupo-erro');
+            if (primeiroErro) primeiroErro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        // Se passou na validação, monta o objeto e envia
+        const caps = Array.from(document.querySelectorAll('input[name="capacitacao"]:checked')).map(cb => cb.value);
+        const outra = document.getElementById('outra_cap').value.trim();
+        if (outra) caps.push('Outra: ' + outra);
+        if (caps.length === 0) caps.push('Nenhuma');
+
+        const data = {
+            nome: document.getElementById('nome').value.trim(),
+            cargo: document.getElementById('cargo').value.trim(),
+            unidade: document.getElementById('unidade').value.trim(),
+            telefone: document.getElementById('telefone').value.trim(),
+            disponibilidade: document.querySelector('input[name="disponibilidade"]:checked')?.value || '',
+            tempo_apresentacao: document.querySelector('input[name="tempo"]:checked')?.value || '',
+            experiencia_emergencia: document.querySelector('input[name="experiencia"]:checked')?.value || '',
+            capacitacao: caps.join(', '),
+            cnh: (() => {
+                const radio = document.querySelector('input[name="cnh"]:checked');
+                if (!radio) return '';
+                if (radio.value === 'Não') return 'Não';
+                const cat = document.getElementById('categoria_cnh').value.trim();
+                return `Sim – Categoria: ${cat}`;
+            })(),
+            veiculo_proprio: document.querySelector('input[name="veiculo"]:checked')?.value || '',
+            possui_filhos: document.querySelector('input[name="filhos"]:checked')?.value || '',
+            qtd_filhos: document.getElementById('qtd_filhos').value || '',
+            idade_filhos: document.getElementById('idade_filhos').value.trim(),
+            responsavel_dependente: document.querySelector('input[name="dependente"]:checked')?.value || '',
+            residencia_risco: document.querySelector('input[name="risco"]:checked')?.value || '',
+            familia_afetada: document.querySelector('input[name="familia_afetada"]:checked')?.value || '',
+            restricao: (() => {
+                const radio = document.querySelector('input[name="restricao"]:checked');
+                if (!radio) return '';
+                if (radio.value === 'Não') return 'Não';
+                const desc = document.getElementById('restricao_desc').value.trim();
+                return `Sim. Qual? ${desc}`;
+            })(),
+            interesse: document.querySelector('input[name="interesse"]:checked')?.value || ''
+        };
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(() => {
+            statusDiv.className = 'visible success';
+            statusDiv.textContent = '✅ Cadastro enviado com sucesso! Dados registrados na planilha.';
+            this.reset();
+            limparErros();
+        })
+        .catch(err => {
+            statusDiv.className = 'visible error';
+            statusDiv.textContent = '❌ Erro ao enviar. Verifique a URL do script ou a conexão.';
+            console.error('Erro no POST:', err);
+        });
+    });
+
+    // Limpa mensagens de erro ao digitar (para melhor UX)
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('campo-invalido');
+            const erroSpan = document.getElementById('erro-' + this.id);
+            if (erroSpan) erroSpan.textContent = '';
+        });
+    });
+    document.querySelectorAll('.radio-group input, .checkbox-group input').forEach(input => {
+        input.addEventListener('change', function() {
+            const grupo = this.closest('.radio-group, .checkbox-group');
+            if (grupo) grupo.classList.remove('grupo-erro');
+            const id = grupo ? grupo.id : '';
+            const erroSpan = document.getElementById('erro-' + id.replace('grupo-', ''));
+            if (erroSpan) erroSpan.textContent = '';
+        });
+    });
+</script>
+</body>
+</html>
